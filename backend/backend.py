@@ -597,7 +597,11 @@ class Backend(BackendBase):
         res = {
             "cpu_usage": status.datain.get("cpuUsage", 0.0),
             "fps": status.datain.get("activeFps", 0.0),
-            "memory_usage": status.datain.get("memoryUsage", 0.0)
+            "memory_usage": status.datain.get("memoryUsage", 0.0),
+            "render_skipped_frames": status.datain.get("renderSkippedFrames", 0),
+            "render_total_frames": status.datain.get("renderTotalFrames", 0),
+            "output_skipped_frames": status.datain.get("outputSkippedFrames", 0),
+            "output_total_frames": status.datain.get("outputTotalFrames", 0)
         }
         self.cache.set(cache_key, res)
         return res
@@ -660,7 +664,13 @@ class Backend(BackendBase):
             "target_fps": target_fps,
             "streaming": stream_status.get("active", False) if stream_status else False,
             "reconnecting": stream_status.get("reconnecting", False) if stream_status else False,
-            "bandwidth": bandwidth
+            "bandwidth": bandwidth,
+            "render_skipped_frames": stats.get("render_skipped_frames", 0) if stats else 0,
+            "render_total_frames": stats.get("render_total_frames", 0) if stats else 0,
+            "output_skipped_frames": stats.get("output_skipped_frames", 0) if stats else 0,
+            "output_total_frames": stats.get("output_total_frames", 0) if stats else 0,
+            "stream_skipped_frames": (stream_status.get("skipped_frames", 0) or 0) if stream_status else 0,
+            "stream_total_frames": (stream_status.get("total_frames", 0) or 0) if stream_status else 0
         }
         return res
     

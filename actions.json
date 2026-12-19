@@ -202,7 +202,7 @@
             }
         },
         "OBSStats": {
-            "description": "Shows up to three OBS statistics on one key - CPU load, output FPS and stream state. It updates itself and needs no press.",
+            "description": "Shows up to three OBS statistics on one key - CPU load, output FPS, stream state, and render/encoding/stream frame drops vs total frames. It updates itself and needs no press.",
             "settings": {
                 "stats_count": {
                     "type": "string",
@@ -220,7 +220,10 @@
                     "values": [
                         "CPU",
                         "FPS",
-                        "Stream"
+                        "Stream",
+                        "Render",
+                        "Encoding",
+                        "StreamFrames"
                     ],
                     "description": "What the first row shows."
                 },
@@ -230,7 +233,10 @@
                     "values": [
                         "CPU",
                         "FPS",
-                        "Stream"
+                        "Stream",
+                        "Render",
+                        "Encoding",
+                        "StreamFrames"
                     ],
                     "description": "What the second row shows. Only used with stats_count 2 or higher."
                 },
@@ -240,7 +246,10 @@
                     "values": [
                         "CPU",
                         "FPS",
-                        "Stream"
+                        "Stream",
+                        "Render",
+                        "Encoding",
+                        "StreamFrames"
                     ],
                     "description": "What the third row shows. Only used with stats_count 3."
                 }
