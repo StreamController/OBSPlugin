@@ -1,46 +1,31 @@
 {
     "plugin.name": "OBS",
-
     "actions.mixins.set.label": "\"Set\" Action:",
     "actions.mixins.set.enable": "Activate",
     "actions.mixins.set.disable": "Deactivate",
-
     "actions.toggle-stream.name": "Toggle Streaming",
-
     "actions.toggle-record.name": "Toggle Recording",
     "actions.rec-play-pause.name": "Play/Pause Recording",
-
     "actions.toggle-replay-buffer.name": "Toggle Replay Buffer",
     "actions.save-replay-buffer.name": "Save Replay Buffer",
-
     "actions.toggle-virtual-camera.name": "Toggle Virtual Camera",
-
     "actions.toggle-studio-mode.name": "Toggle Studio Mode",
     "actions.trigger-transition.name": "Trigger Transition",
-
     "actions.toggle-input-mute-row.label": "Input:",
     "actions.toggle-input-mute.name": "Input Mute - Toggle",
     "actions.set-input-mute.name": "Input Mute - Set",
     "actions.input-dial-row.label": "Input:",
     "actions.input-dial.name": "Input Dial",
-
     "actions.switch.scene-row.label": "Scene:",
     "actions.switch-scene.name": "Switch Scene",
-
     "actions.toggle-scene-item-enabled-row.label": "Item:",
     "actions.toggle-scene-item-enabled.name": "Scene Item - Toggle",
     "actions.set-scene-item-enabled.name": "Scene Item - Set",
-
     "actions.switch-scene-collection-row.label": "Scene Collection:",
     "actions.switch-scene-collection.name": "Switch Scene Collection",
-
     "actions.base.status.no-connection": "Could not connect to OBS.",
     "actions.base.status.connected": "Successfully connected to OBS.",
-
     "actions.toggle-scene-filter-enabled-row.label": "Filter:",
-    "actions.toggle-filter.name": "Filter - Toggle",
-    "actions.set-filter.name": "Filter - Set",
-
     "actions.base.ip.label": "IP:",
     "actions.base.port.label": "Port:",
     "actions.base.password.label": "Password:",
@@ -51,5 +36,10 @@
     "actions.obs-stats.stream": "Streaming Status",
     "actions.obs-stats.stat1.label": "Stat 1 Slot:",
     "actions.obs-stats.stat2.label": "Stat 2 Slot:",
-    "actions.obs-stats.stat3.label": "Stat 3 Slot:"
+    "actions.obs-stats.stat3.label": "Stat 3 Slot:",
+    "actions.toggle-scene-filter.name": "Scene Filter - Toggle",
+    "actions.set-scene-filter.name": "Scene Filter - Set",
+    "actions.source-filter-row.label": "Source:",
+    "actions.toggle-source-filter.name": "Source Filter - Toggle",
+    "actions.set-source-filter.name": "Source Filter - Set"
 }

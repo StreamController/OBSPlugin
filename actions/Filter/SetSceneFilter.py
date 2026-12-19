@@ -2,5 +2,5 @@ from ..mixins import SetMixin
 from .FilterBase import FilterBase
 
 
-class SetFilter(SetMixin, FilterBase):
+class SetSceneFilter(SetMixin, FilterBase):
     pass

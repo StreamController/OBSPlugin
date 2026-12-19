@@ -70,11 +70,19 @@ CLASS_ICON_MAP = {
         ("scene_item_enabled.png", "Scene Item Enabled Icon"),
         ("scene_item_disabled.png", "Scene Item Disabled Icon"),
     ],
-    "ToggleFilter": [
+    "ToggleSceneFilter": [
         ("scene_item_enabled.png", "Filter Enabled Icon"),
         ("scene_item_disabled.png", "Filter Disabled Icon"),
     ],
-    "SetFilter": [
+    "SetSceneFilter": [
+        ("scene_item_enabled.png", "Filter Enabled Icon"),
+        ("scene_item_disabled.png", "Filter Disabled Icon"),
+    ],
+    "ToggleSourceFilter": [
+        ("scene_item_enabled.png", "Filter Enabled Icon"),
+        ("scene_item_disabled.png", "Filter Disabled Icon"),
+    ],
+    "SetSourceFilter": [
         ("scene_item_enabled.png", "Filter Enabled Icon"),
         ("scene_item_disabled.png", "Filter Disabled Icon"),
     ],

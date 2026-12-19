@@ -1,2 +1,4 @@
-from .SetFilter import SetFilter
-from .ToggleFilter import ToggleFilter
+from .SetSceneFilter import SetSceneFilter
+from .ToggleSceneFilter import ToggleSceneFilter
+from .SetSourceFilter import SetSourceFilter
+from .ToggleSourceFilter import ToggleSourceFilter
