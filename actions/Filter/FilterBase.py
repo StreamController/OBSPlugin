@@ -1,12 +1,10 @@
 from OBSActionBase import OBSActionBase
 from ..mixins import State, MixinBase
-from src.backend.DeckManagement.DeckController import DeckController
-from src.backend.PageManagement.Page import Page
-from src.backend.PluginManager.PluginBase import PluginBase
 
 from abc import ABC
 import os
 import threading
+from loguru import logger as log
 
 # Import gtk modules
 import gi
@@ -16,9 +14,24 @@ from gi.repository import Gtk, Adw
 
 
 class FilterBase(OBSActionBase, MixinBase, ABC):
+    TARGET_KEY = "scene"
+    TARGET_ROW_LABEL_KEY = "actions.switch.scene-row.label"
+    FILTER_ROW_LABEL_KEY = "actions.toggle-scene-filter-enabled-row.label"
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.current_state = State.UNKNOWN
+
+    def _target_name(self):
+        return self.get_settings().get(self.TARGET_KEY)
+
+    def _target_names(self):
+        try:
+            if self.backend.get_connected():
+                return self.backend.get_scene_names() or []
+        except Exception:
+            log.exception("Error loading target names")
+        return []
 
     def on_ready(self):
         self.current_state = State.UNKNOWN
@@ -27,7 +40,7 @@ class FilterBase(OBSActionBase, MixinBase, ABC):
             if not self.plugin_base.get_connected():
                 self.reconnect_obs()
 
-        # Show current scene filter status
+        # Show current filter status
         threading.Thread(target=self.show_current_filter_status, daemon=True, name="show_current_filter_status").start()
 
     def show_current_filter_status(self):
@@ -41,7 +54,7 @@ class FilterBase(OBSActionBase, MixinBase, ABC):
             self.show_error()
             return
 
-        status = self.backend.get_source_filter(self.get_settings().get("scene"), self.get_settings().get("filter"))
+        status = self.backend.get_source_filter(self._target_name(), self.get_settings().get("filter"))
         if status is None:
             self.current_state = State.UNKNOWN
             self.hide_error()
@@ -77,61 +90,58 @@ class FilterBase(OBSActionBase, MixinBase, ABC):
     def get_config_rows(self) -> list:
         super_rows = super().get_config_rows()
 
-        self.scene_model = Gtk.StringList()
-        self.scene_row = Adw.ComboRow(model=self.scene_model, title=self.plugin_base.lm.get("actions.switch.scene-row.label"))
+        self.target_model = Gtk.StringList()
+        self.target_row = Adw.ComboRow(model=self.target_model, title=self.plugin_base.lm.get(self.TARGET_ROW_LABEL_KEY))
 
         self.filter_model = Gtk.StringList()
-        self.filter_row = Adw.ComboRow(model=self.filter_model, title=self.plugin_base.lm.get("actions.toggle-scene-filter-enabled-row.label"))
+        self.filter_row = Adw.ComboRow(model=self.filter_model, title=self.plugin_base.lm.get(self.FILTER_ROW_LABEL_KEY))
 
         self.connect_signals()
 
-        self.load_filter_model()
+        self.load_target_model()
 
-        super_rows.append(self.scene_row)
+        super_rows.append(self.target_row)
         super_rows.append(self.filter_row)
         return super_rows + self.mixin_config_rows()
 
     def connect_signals(self):
-        self.scene_row.connect("notify::selected", self.on_scene_selected)
+        self.target_row.connect("notify::selected", self.on_target_selected)
         self.filter_row.connect("notify::selected", self.on_filter_selected)
 
     def disconnect_signals(self):
         try:
-            self.scene_row.disconnect_by_func(self.on_scene_selected)
+            self.target_row.disconnect_by_func(self.on_target_selected)
             self.filter_row.disconnect_by_func(self.on_filter_selected)
         except TypeError:
             pass
 
-    def load_filter_model(self):
+    def load_target_model(self):
         self.disconnect_signals()
-        while self.scene_model.get_n_items() > 0:
-            self.scene_model.remove(0)
+        while self.target_model.get_n_items() > 0:
+            self.target_model.remove(0)
         while self.filter_model.get_n_items() > 0:
             self.filter_model.remove(0)
 
-        self.scene_model.append("")
+        self.target_model.append("")
         self.filter_model.append("")
 
         try:
-            if self.backend.get_connected():
-                scenes = self.backend.get_scene_names()
-                if scenes is not None:
-                    for scene in scenes:
-                        self.scene_model.append(scene)
-        except Exception as e:
-            log.exception("Error in FilterBase load_filter_model")
+            for name in self._target_names():
+                self.target_model.append(name)
+        except Exception:
+            log.exception("Error in FilterBase load_target_model")
 
         self.load_configs()
         self.connect_signals()
 
-    def load_filters_for_scene(self, scene_name, on_done=None):
+    def load_filters_for_target(self, target_name, on_done=None):
         self.disconnect_signals()
         while self.filter_model.get_n_items() > 0:
             self.filter_model.remove(0)
 
         self.filter_model.append("")
 
-        if not scene_name:
+        if not target_name:
             if on_done:
                 on_done()
             self.connect_signals()
@@ -139,12 +149,12 @@ class FilterBase(OBSActionBase, MixinBase, ABC):
 
         try:
             if self.backend.get_connected():
-                filters = self.backend.get_source_filters(scene_name)
+                filters = self.backend.get_source_filters(target_name)
                 if filters is not None:
                     for item in filters:
                         self.filter_model.append(item.get("filterName"))
-        except Exception as e:
-            log.exception("Error in FilterBase load_filters_for_scene")
+        except Exception:
+            log.exception("Error in FilterBase load_filters_for_target")
 
         if on_done:
             on_done()
@@ -156,15 +166,15 @@ class FilterBase(OBSActionBase, MixinBase, ABC):
     def load_config_values(self):
         self.disconnect_signals()
         settings = self.get_settings()
-        configured_scene = settings.get("scene")
+        configured_target = settings.get(self.TARGET_KEY)
         configured_filter = settings.get("filter")
 
-        scene_found = False
-        if configured_scene:
-            for i, scene_name in enumerate(self.scene_model):
-                if scene_name.get_string() == configured_scene:
-                    self.scene_row.set_selected(i)
-                    
+        target_found = False
+        if configured_target:
+            for i, target_name in enumerate(self.target_model):
+                if target_name.get_string() == configured_target:
+                    self.target_row.set_selected(i)
+
                     def select_filter():
                         self.disconnect_signals()
                         filter_found = False
@@ -178,28 +188,28 @@ class FilterBase(OBSActionBase, MixinBase, ABC):
                             self.filter_row.set_selected(0)
                         self.connect_signals()
 
-                    self.load_filters_for_scene(configured_scene, on_done=select_filter)
-                    scene_found = True
+                    self.load_filters_for_target(configured_target, on_done=select_filter)
+                    target_found = True
                     break
-        
-        if not scene_found:
-            self.scene_row.set_selected(0)
-            self.load_filters_for_scene("", on_done=lambda: self.filter_row.set_selected(0))
 
-    def on_scene_selected(self, *args):
+        if not target_found:
+            self.target_row.set_selected(0)
+            self.load_filters_for_target("", on_done=lambda: self.filter_row.set_selected(0))
+
+    def on_target_selected(self, *args):
         settings = self.get_settings()
-        selected_index_scene = self.scene_row.get_selected()
-        if selected_index_scene == Gtk.INVALID_LIST_POSITION or selected_index_scene < 0 or selected_index_scene >= self.scene_model.get_n_items():
-            scene_name = ""
+        selected_index = self.target_row.get_selected()
+        if selected_index == Gtk.INVALID_LIST_POSITION or selected_index < 0 or selected_index >= self.target_model.get_n_items():
+            target_name = ""
         else:
-            scene_name = self.scene_model[selected_index_scene].get_string()
-        
-        settings["scene"] = scene_name
+            target_name = self.target_model[selected_index].get_string()
+
+        settings[self.TARGET_KEY] = target_name
         settings["filter"] = ""
         self.set_settings(settings)
-        
+
         self.disconnect_signals()
-        self.load_filters_for_scene(scene_name, on_done=lambda: self.filter_row.set_selected(0))
+        self.load_filters_for_target(target_name, on_done=lambda: self.filter_row.set_selected(0))
 
     def on_filter_selected(self, *args):
         settings = self.get_settings()
@@ -215,22 +225,27 @@ class FilterBase(OBSActionBase, MixinBase, ABC):
             self.show_error()
             return
 
-        scene_name = self.get_settings().get("scene")
+        target_name = self._target_name()
         filter_name = self.get_settings().get("filter")
-        if scene_name in [None, ""]:
+        if target_name in [None, ""]:
             self.set_media(media_path=os.path.join(self.plugin_base.PATH, "assets", "error.png"))
             return
         if filter_name in [None, ""]:
             self.set_media(media_path=os.path.join(self.plugin_base.PATH, "assets", "error.png"))
             return
 
-        next_state = bool(self.next_state().value)
-        self.backend.set_source_filter_enabled(scene_name, filter_name, next_state)
+        try:
+            next_state = bool(self.next_state().value)
+        except ValueError:
+            # Unknown filter state (e.g. filter was removed/renamed in OBS).
+            self.show_error()
+            return
+        self.backend.set_source_filter_enabled(target_name, filter_name, next_state)
         self.on_tick()
 
     def on_tick(self):
         self.show_current_filter_status()
 
     def on_connection_established(self):
-        if hasattr(self, "scene_model") and hasattr(self, "filter_model"):
-            self.load_filter_model()
+        if hasattr(self, "target_model") and hasattr(self, "filter_model"):
+            self.load_target_model()

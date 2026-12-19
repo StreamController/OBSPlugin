@@ -159,13 +159,13 @@
             }
         },
         "ToggleSceneFilter": {
-            "description": "Turns a filter on a scene or source on and off. The key shows whether the filter is active.",
+            "description": "Turns a filter on a scene on and off. The key shows whether the filter is active.",
             "settings": {
                 "scene": {
                     "type": "string",
                     "required": true,
-                    "description": "Name of the scene or source the filter belongs to.",
-                    "example": "Webcam"
+                    "description": "Name of the scene the filter belongs to.",
+                    "example": "Main Scene"
                 },
                 "filter": {
                     "type": "string",
@@ -176,13 +176,13 @@
             }
         },
         "SetSceneFilter": {
-            "description": "Turns a filter on or off, always in the same direction. Use ToggleSceneFilter for a single toggle key.",
+            "description": "Turns a filter on a scene on or off, always in the same direction. Use ToggleSceneFilter for a single toggle key.",
             "settings": {
                 "scene": {
                     "type": "string",
                     "required": true,
-                    "description": "Name of the scene or source the filter belongs to.",
-                    "example": "Webcam"
+                    "description": "Name of the scene the filter belongs to.",
+                    "example": "Gameplay"
                 },
                 "filter": {
                     "type": "string",
@@ -243,6 +243,49 @@
                         "Stream"
                     ],
                     "description": "What the third row shows. Only used with stats_count 3."
+                }
+            }
+        },
+        "ToggleSourceFilter": {
+            "description": "Turns a filter on a source on and off. The key shows whether the filter is active.",
+            "settings": {
+                "source": {
+                    "type": "string",
+                    "required": true,
+                    "description": "Name of the source in OBS.",
+                    "example": "Webcam"
+                },
+                "filter": {
+                    "type": "string",
+                    "required": true,
+                    "description": "Name of the filter.",
+                    "example": "Color Correction"
+                }
+            }
+        },
+        "SetSourceFilter": {
+            "description": "Turns a filter on a source on or off, always in the same direction. Use ToggleSourceFilter for a single toggle key.",
+            "settings": {
+                "source": {
+                    "type": "string",
+                    "required": true,
+                    "description": "Name of the source in OBS.",
+                    "example": "Webcam"
+                },
+                "filter": {
+                    "type": "string",
+                    "required": true,
+                    "description": "Name of the filter.",
+                    "example": "Color Correction"
+                },
+                "set_mode": {
+                    "type": "string",
+                    "default": "ENABLED",
+                    "values": [
+                        "ENABLED",
+                        "DISABLED"
+                    ],
+                    "description": "\"ENABLED\" switches the filter on, \"DISABLED\" switches it off."
                 }
             }
         }

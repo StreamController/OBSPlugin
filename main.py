@@ -40,7 +40,7 @@ from .actions.InputDial.InputDial import InputDial
 
 from .actions.SwitchScene.SwitchScene import SwitchScene
 from .actions.SceneItem import SetSceneItemEnabled, ToggleSceneItemEnabled
-from .actions.Filter import SetFilter, ToggleFilter
+from .actions.Filter import SetSceneFilter, ToggleSceneFilter, SetSourceFilter, ToggleSourceFilter
 from .actions.SwitchSceneCollection.SwitchSceneCollection import SwitchSceneCollection
 from .actions.OBSStats.OBSStats import OBSStats
 
@@ -276,31 +276,57 @@ class OBS(PluginBase):
         )
         self.add_action_holder(switch_scene_collection_action_holder)
 
-        toggle_filter_holder = ActionHolder(
+        toggle_scene_filter_holder = ActionHolder(
             plugin_base=self,
-            action_base=ToggleFilter,
+            action_base=ToggleSceneFilter,
             action_id_suffix="ToggleSceneFilter",
-            action_name=self.lm.get("actions.toggle-filter.name"),
+            action_name=self.lm.get("actions.toggle-scene-filter.name"),
             action_support={
                 Input.Key: ActionInputSupport.SUPPORTED,
                 Input.Dial: ActionInputSupport.SUPPORTED,
                 Input.Touchscreen: ActionInputSupport.SUPPORTED,
             },
         )
-        self.add_action_holder(toggle_filter_holder)
+        self.add_action_holder(toggle_scene_filter_holder)
 
-        set_filter_holder = ActionHolder(
+        set_scene_filter_holder = ActionHolder(
             plugin_base=self,
-            action_base=SetFilter,
+            action_base=SetSceneFilter,
             action_id_suffix="SetSceneFilter",
-            action_name=self.lm.get("actions.set-filter.name"),
+            action_name=self.lm.get("actions.set-scene-filter.name"),
             action_support={
                 Input.Key: ActionInputSupport.SUPPORTED,
                 Input.Dial: ActionInputSupport.SUPPORTED,
                 Input.Touchscreen: ActionInputSupport.SUPPORTED,
             },
         )
-        self.add_action_holder(set_filter_holder)
+        self.add_action_holder(set_scene_filter_holder)
+
+        toggle_source_filter_holder = ActionHolder(
+            plugin_base=self,
+            action_base=ToggleSourceFilter,
+            action_id_suffix="ToggleSourceFilter",
+            action_name=self.lm.get("actions.toggle-source-filter.name"),
+            action_support={
+                Input.Key: ActionInputSupport.SUPPORTED,
+                Input.Dial: ActionInputSupport.SUPPORTED,
+                Input.Touchscreen: ActionInputSupport.SUPPORTED,
+            },
+        )
+        self.add_action_holder(toggle_source_filter_holder)
+
+        set_source_filter_holder = ActionHolder(
+            plugin_base=self,
+            action_base=SetSourceFilter,
+            action_id_suffix="SetSourceFilter",
+            action_name=self.lm.get("actions.set-source-filter.name"),
+            action_support={
+                Input.Key: ActionInputSupport.SUPPORTED,
+                Input.Dial: ActionInputSupport.SUPPORTED,
+                Input.Touchscreen: ActionInputSupport.SUPPORTED,
+            },
+        )
+        self.add_action_holder(set_source_filter_holder)
 
         # OBS Stats
         obs_stats_holder = ActionHolder(
