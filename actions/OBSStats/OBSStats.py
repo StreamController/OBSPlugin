@@ -13,6 +13,8 @@ gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw
 
 class OBSStats(OBSActionBase):
+    STAT_OPTIONS = ["CPU", "FPS", "Stream", "Render", "Encoding", "StreamFrames"]
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.stats_count_model = None
@@ -23,6 +25,21 @@ class OBSStats(OBSActionBase):
         self.stat_2_row = None
         self.stat_3_model = None
         self.stat_3_row = None
+
+    def _get_stat_labels(self):
+        lm = self.plugin_base.lm
+        return [
+            lm.get("actions.obs-stats.cpu"),
+            lm.get("actions.obs-stats.fps"),
+            lm.get("actions.obs-stats.stream"),
+            lm.get("actions.obs-stats.render"),
+            lm.get("actions.obs-stats.encoding"),
+            lm.get("actions.obs-stats.stream-frames"),
+        ]
+
+    def _populate_stat_model(self, model):
+        for label in self._get_stat_labels():
+            model.append(label)
 
     def on_ready(self):
         # Connect to obs if not connected
@@ -49,9 +66,7 @@ class OBSStats(OBSActionBase):
 
         # Stat 1 dropdown row
         self.stat_1_model = Gtk.StringList()
-        self.stat_1_model.append(self.plugin_base.lm.get("actions.obs-stats.cpu"))
-        self.stat_1_model.append(self.plugin_base.lm.get("actions.obs-stats.fps"))
-        self.stat_1_model.append(self.plugin_base.lm.get("actions.obs-stats.stream"))
+        self._populate_stat_model(self.stat_1_model)
 
         self.stat_1_row = Adw.ComboRow(
             model=self.stat_1_model,
@@ -60,9 +75,7 @@ class OBSStats(OBSActionBase):
 
         # Stat 2 dropdown row
         self.stat_2_model = Gtk.StringList()
-        self.stat_2_model.append(self.plugin_base.lm.get("actions.obs-stats.cpu"))
-        self.stat_2_model.append(self.plugin_base.lm.get("actions.obs-stats.fps"))
-        self.stat_2_model.append(self.plugin_base.lm.get("actions.obs-stats.stream"))
+        self._populate_stat_model(self.stat_2_model)
 
         self.stat_2_row = Adw.ComboRow(
             model=self.stat_2_model,
@@ -71,9 +84,7 @@ class OBSStats(OBSActionBase):
 
         # Stat 3 dropdown row
         self.stat_3_model = Gtk.StringList()
-        self.stat_3_model.append(self.plugin_base.lm.get("actions.obs-stats.cpu"))
-        self.stat_3_model.append(self.plugin_base.lm.get("actions.obs-stats.fps"))
-        self.stat_3_model.append(self.plugin_base.lm.get("actions.obs-stats.stream"))
+        self._populate_stat_model(self.stat_3_model)
 
         self.stat_3_row = Adw.ComboRow(
             model=self.stat_3_model,
@@ -110,13 +121,13 @@ class OBSStats(OBSActionBase):
         except TypeError: pass
 
     def get_option_by_index(self, index: int) -> str:
-        options = ["CPU", "FPS", "Stream"]
+        options = self.STAT_OPTIONS
         if 0 <= index < len(options):
             return options[index]
         return "CPU"
 
     def get_index_by_option(self, option: str) -> int:
-        options = ["CPU", "FPS", "Stream"]
+        options = self.STAT_OPTIONS
         if option in options:
             return options.index(option)
         return 0
@@ -234,6 +245,18 @@ class OBSStats(OBSActionBase):
         else:
             bw_str = "Stream Off"
         stat_strings["Stream"] = bw_str
+
+        render_skipped = int(stats.get("render_skipped_frames") or 0)
+        render_total = int(stats.get("render_total_frames") or 0)
+        stat_strings["Render"] = f"Render: {render_skipped}/{render_total}"
+
+        encoding_skipped = int(stats.get("output_skipped_frames") or 0)
+        encoding_total = int(stats.get("output_total_frames") or 0)
+        stat_strings["Encoding"] = f"Encoding: {encoding_skipped}/{encoding_total}"
+
+        stream_skipped = int(stats.get("stream_skipped_frames") or 0)
+        stream_total = int(stats.get("stream_total_frames") or 0)
+        stat_strings["StreamFrames"] = f"Stream: {stream_skipped}/{stream_total}"
 
         # Get settings
         settings = self.get_settings()

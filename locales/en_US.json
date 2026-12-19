@@ -49,6 +49,9 @@
     "actions.obs-stats.cpu": "CPU Usage",
     "actions.obs-stats.fps": "FPS",
     "actions.obs-stats.stream": "Streaming Status",
+    "actions.obs-stats.render": "Render Drops/Frames",
+    "actions.obs-stats.encoding": "Encoding Drops/Frames",
+    "actions.obs-stats.stream-frames": "Stream Drops/Frames",
     "actions.obs-stats.stat1.label": "Stat 1 Slot:",
     "actions.obs-stats.stat2.label": "Stat 2 Slot:",
     "actions.obs-stats.stat3.label": "Stat 3 Slot:"
